@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Калькулятор плитки</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eef3f6;
+      --card: #ffffff;
+      --ink: #1c2830;
+      --muted: #5b6b75;
+      --line: #d3dee6;
+      --accent: #1f6f8b;
+      --accent-soft: #e6f3f7;
+      --result: #0f4c5c;
+      --error: #9b2c2c;
+      --error-bg: #fdecec;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, #dceaf1, transparent 42%),
+        var(--bg);
+      line-height: 1.5;
+    }
+
+    main {
+      max-width: 34rem;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 2.5rem;
+    }
+
+    article {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 1rem;
+      padding: 1.4rem 1.2rem 1.2rem;
+      box-shadow: 0 0.6rem 1.6rem rgba(28, 40, 48, 0.06);
+    }
+
+    h1 {
+      margin: 0 0 0.35rem;
+      font-size: clamp(1.55rem, 5vw, 2rem);
+      line-height: 1.2;
+    }
+
+    .lead {
+      margin: 0 0 1.25rem;
+      color: var(--muted);
+    }
+
+    form {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    label {
+      display: grid;
+      gap: 0.35rem;
+      font-weight: 600;
+    }
+
+    .hint {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      border: 1px solid var(--line);
+      border-radius: 0.55rem;
+      background: #fff;
+      color: var(--ink);
+      font: inherit;
+      font-size: 1.05rem;
+    }
+
+    input[type="number"]:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+
+    .result {
+      margin: 1.25rem 0 0;
+      padding: 1rem 1.05rem;
+      border-radius: 0.75rem;
+      background: var(--accent-soft);
+    }
+
+    .result h2 {
+      margin: 0 0 0.35rem;
+      font-size: 1rem;
+      color: var(--accent);
+    }
+
+    #tile-count {
+      margin: 0;
+      font-size: clamp(1.6rem, 5vw, 2.1rem);
+      font-weight: 700;
+      color: var(--result);
+    }
+
+    #calc-note {
+      margin: 0.4rem 0 0;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    #calc-error {
+      margin: 0.4rem 0 0;
+      padding: 0.55rem 0.7rem;
+      border-radius: 0.5rem;
+      background: var(--error-bg);
+      color: var(--error);
+    }
+
+    #calc-error[hidden] {
+      display: none;
+    }
+
+    #ev-code {
+      margin: 1.25rem 0 0;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-family: ui-monospace, "Cascadia Code", monospace;
+      font-size: 0.95rem;
+    }
+
+    @media (min-width: 480px) {
+      main {
+        padding-top: 3rem;
+      }
+
+      article {
+        padding: 1.8rem 1.7rem 1.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <h1>Калькулятор плитки</h1>
+      <p class="lead">Сколько плиток нужно на пол.</p>
+
+      <form id="tile-form" novalidate>
+        <label>
+          Длина комнаты (больший размер), м
+          <span class="hint">По умолчанию 4,6 м, шаг 0,1 м</span>
+          <input id="room-length" name="room-length" type="number" min="0.1" step="0.1" value="4.6" required>
+        </label>
+
+        <label>
+          Ширина комнаты (меньший размер), м
+          <span class="hint">По умолчанию 5 м, шаг 0,1 м</span>
+          <input id="room-width" name="room-width" type="number" min="0.1" step="0.1" value="5" required>
+        </label>
+
+        <label>
+          Длина плитки (больший размер), см
+          <span class="hint">По умолчанию 50 см, шаг 1 см</span>
+          <input id="tile-length" name="tile-length" type="number" min="1" step="1" value="50" required>
+        </label>
+
+        <label>
+          Ширина плитки (меньший размер), см
+          <span class="hint">По умолчанию 40 см, шаг 1 см</span>
+          <input id="tile-width" name="tile-width" type="number" min="1" step="1" value="40" required>
+        </label>
+
+        <label>
+          Запас, %
+          <span class="hint">По умолчанию 10%, шаг 1%</span>
+          <input id="reserve" name="reserve" type="number" min="0" step="1" value="10" required>
+        </label>
+      </form>
+
+      <section class="result" aria-live="polite">
+        <h2>Результат расчёта</h2>
+        <p id="tile-count">—</p>
+        <p id="calc-note">Количество плиток в штуках. Результат округляется вверх до целой плитки.</p>
+        <p id="calc-error" hidden></p>
+      </section>
+
+      <p id="ev-code">EV-XE29KN</p>
+    </article>
+  </main>
+  <script>
+    (function () {
+      var form = document.getElementById("tile-form");
+      var roomLength = document.getElementById("room-length");
+      var roomWidth = document.getElementById("room-width");
+      var tileLength = document.getElementById("tile-length");
+      var tileWidth = document.getElementById("tile-width");
+      var reserve = document.getElementById("reserve");
+      var tileCount = document.getElementById("tile-count");
+      var calcNote = document.getElementById("calc-note");
+      var calcError = document.getElementById("calc-error");
+
+      function readNumber(input) {
+        var value = Number(String(input.value).replace(",", "."));
+        return Number.isFinite(value) ? value : NaN;
+      }
+
+      function showError(message) {
+        tileCount.textContent = "—";
+        calcNote.hidden = true;
+        calcError.hidden = false;
+        calcError.textContent = message;
+      }
+
+      function calculate() {
+        var lengthM = readNumber(roomLength);
+        var widthM = readNumber(roomWidth);
+        var tileLengthCm = readNumber(tileLength);
+        var tileWidthCm = readNumber(tileWidth);
+        var reservePercent = readNumber(reserve);
+
+        if (
+          !(lengthM > 0) ||
+          !(widthM > 0) ||
+          !(tileLengthCm > 0) ||
+          !(tileWidthCm > 0) ||
+          !(reservePercent >= 0)
+        ) {
+          showError("Введите положительные размеры и запас не меньше 0%.");
+          return;
+        }
+
+        var roomArea = lengthM * widthM;
+        var tileArea = (tileLengthCm / 100) * (tileWidthCm / 100);
+        var tilesWithReserve = (roomArea / tileArea) * (1 + reservePercent / 100);
+        var tiles = Math.ceil(tilesWithReserve - 1e-10);
+
+        calcError.hidden = true;
+        calcNote.hidden = false;
+        tileCount.textContent = tiles + " шт.";
+      }
+
+      form.addEventListener("input", calculate);
+      form.addEventListener("change", calculate);
+      calculate();
+    })();
+  </script>
+</body>
+</html>
