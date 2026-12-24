@@ -76,7 +76,14 @@
       font-size: 0.9rem;
     }
 
-    input[type="number"] {
+    .field-control {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.4rem;
+      align-items: stretch;
+    }
+
+    input[type="text"] {
       width: 100%;
       padding: 0.55rem 0.7rem;
       border: 1px solid var(--line);
@@ -87,10 +94,62 @@
       font-size: 1.05rem;
     }
 
-    input[type="number"]:focus {
+    input[type="text"]:focus {
       outline: 2px solid var(--accent);
       outline-offset: 1px;
       border-color: var(--accent);
+    }
+
+    input[type="text"][aria-invalid="true"] {
+      border-color: var(--error);
+      background: var(--error-bg);
+    }
+
+    input[type="text"][aria-invalid="true"]:focus {
+      outline-color: var(--error);
+      border-color: var(--error);
+    }
+
+    .spinner {
+      display: grid;
+      grid-template-rows: 1fr 1fr;
+      width: 2.1rem;
+    }
+
+    .spinner button {
+      padding: 0;
+      border: 1px solid var(--line);
+      background: #f7fbfc;
+      color: var(--ink);
+      font: inherit;
+      font-size: 0.7rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .spinner button:first-child {
+      border-radius: 0.45rem 0.45rem 0 0;
+    }
+
+    .spinner button:last-child {
+      border-top: 0;
+      border-radius: 0 0 0.45rem 0.45rem;
+    }
+
+    .spinner button:hover,
+    .spinner button:focus-visible {
+      background: var(--accent-soft);
+    }
+
+    .field-error {
+      margin: 0;
+      color: var(--error);
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .field-error[hidden] {
+      display: none;
     }
 
     .result {
@@ -117,18 +176,6 @@
       margin: 0.4rem 0 0;
       color: var(--muted);
       font-size: 0.92rem;
-    }
-
-    #calc-error {
-      margin: 0.4rem 0 0;
-      padding: 0.55rem 0.7rem;
-      border-radius: 0.5rem;
-      background: var(--error-bg);
-      color: var(--error);
-    }
-
-    #calc-error[hidden] {
-      display: none;
     }
 
     #ev-code {
@@ -159,33 +206,68 @@
 
       <form id="tile-form" novalidate>
         <label>
-          Длина комнаты (больший размер), м
+          Длина комнаты, м
           <span class="hint">По умолчанию 4,6 м, шаг 0,1 м</span>
-          <input id="room-length" name="room-length" type="number" min="0.1" step="0.1" value="4.6" required>
+          <span class="field-control">
+            <input id="room-length" name="room-length" type="text" inputmode="decimal" value="4.6" required aria-describedby="room-length-error" data-step="0.1" data-min="0.1">
+            <span class="spinner">
+              <button type="button" data-spin="up" aria-label="Увеличить длину комнаты">▲</button>
+              <button type="button" data-spin="down" aria-label="Уменьшить длину комнаты">▼</button>
+            </span>
+          </span>
+          <span class="field-error" id="room-length-error" hidden></span>
         </label>
 
         <label>
-          Ширина комнаты (меньший размер), м
+          Ширина комнаты, м
           <span class="hint">По умолчанию 5 м, шаг 0,1 м</span>
-          <input id="room-width" name="room-width" type="number" min="0.1" step="0.1" value="5" required>
+          <span class="field-control">
+            <input id="room-width" name="room-width" type="text" inputmode="decimal" value="5" required aria-describedby="room-width-error" data-step="0.1" data-min="0.1">
+            <span class="spinner">
+              <button type="button" data-spin="up" aria-label="Увеличить ширину комнаты">▲</button>
+              <button type="button" data-spin="down" aria-label="Уменьшить ширину комнаты">▼</button>
+            </span>
+          </span>
+          <span class="field-error" id="room-width-error" hidden></span>
         </label>
 
         <label>
-          Длина плитки (больший размер), см
+          Длина плитки, см
           <span class="hint">По умолчанию 50 см, шаг 1 см</span>
-          <input id="tile-length" name="tile-length" type="number" min="1" step="1" value="50" required>
+          <span class="field-control">
+            <input id="tile-length" name="tile-length" type="text" inputmode="decimal" value="50" required aria-describedby="tile-length-error" data-step="1" data-min="1">
+            <span class="spinner">
+              <button type="button" data-spin="up" aria-label="Увеличить длину плитки">▲</button>
+              <button type="button" data-spin="down" aria-label="Уменьшить длину плитки">▼</button>
+            </span>
+          </span>
+          <span class="field-error" id="tile-length-error" hidden></span>
         </label>
 
         <label>
-          Ширина плитки (меньший размер), см
+          Ширина плитки, см
           <span class="hint">По умолчанию 40 см, шаг 1 см</span>
-          <input id="tile-width" name="tile-width" type="number" min="1" step="1" value="40" required>
+          <span class="field-control">
+            <input id="tile-width" name="tile-width" type="text" inputmode="decimal" value="40" required aria-describedby="tile-width-error" data-step="1" data-min="1">
+            <span class="spinner">
+              <button type="button" data-spin="up" aria-label="Увеличить ширину плитки">▲</button>
+              <button type="button" data-spin="down" aria-label="Уменьшить ширину плитки">▼</button>
+            </span>
+          </span>
+          <span class="field-error" id="tile-width-error" hidden></span>
         </label>
 
         <label>
           Запас, %
           <span class="hint">По умолчанию 10%, шаг 1%</span>
-          <input id="reserve" name="reserve" type="number" min="0" step="1" value="10" required>
+          <span class="field-control">
+            <input id="reserve" name="reserve" type="text" inputmode="decimal" value="10" required aria-describedby="reserve-error" data-step="1" data-min="0">
+            <span class="spinner">
+              <button type="button" data-spin="up" aria-label="Увеличить запас">▲</button>
+              <button type="button" data-spin="down" aria-label="Уменьшить запас">▼</button>
+            </span>
+          </span>
+          <span class="field-error" id="reserve-error" hidden></span>
         </label>
       </form>
 
@@ -193,7 +275,6 @@
         <h2>Результат расчёта</h2>
         <p id="tile-count">—</p>
         <p id="calc-note">Количество плиток в штуках. Результат округляется вверх до целой плитки.</p>
-        <p id="calc-error" hidden></p>
       </section>
 
       <p id="ev-code">EV-XE29KN</p>
@@ -202,57 +283,127 @@
   <script>
     (function () {
       var form = document.getElementById("tile-form");
-      var roomLength = document.getElementById("room-length");
-      var roomWidth = document.getElementById("room-width");
-      var tileLength = document.getElementById("tile-length");
-      var tileWidth = document.getElementById("tile-width");
-      var reserve = document.getElementById("reserve");
       var tileCount = document.getElementById("tile-count");
       var calcNote = document.getElementById("calc-note");
-      var calcError = document.getElementById("calc-error");
 
-      function readNumber(input) {
-        var value = Number(String(input.value).replace(",", "."));
-        return Number.isFinite(value) ? value : NaN;
+      var fields = [
+        { input: document.getElementById("room-length"), error: document.getElementById("room-length-error"), allowZero: false },
+        { input: document.getElementById("room-width"), error: document.getElementById("room-width-error"), allowZero: false },
+        { input: document.getElementById("tile-length"), error: document.getElementById("tile-length-error"), allowZero: false },
+        { input: document.getElementById("tile-width"), error: document.getElementById("tile-width-error"), allowZero: false },
+        { input: document.getElementById("reserve"), error: document.getElementById("reserve-error"), allowZero: true }
+      ];
+
+      function formatValue(value, step) {
+        var decimals = String(step).indexOf(".") >= 0 ? 1 : 0;
+        return value.toFixed(decimals).replace(/\.0$/, "");
       }
 
-      function showError(message) {
-        tileCount.textContent = "—";
-        calcNote.hidden = true;
-        calcError.hidden = false;
-        calcError.textContent = message;
+      function spinField(input, direction) {
+        var step = Number(input.getAttribute("data-step"));
+        var min = Number(input.getAttribute("data-min"));
+        var raw = String(input.value).trim().replace(",", ".");
+        var current = Number(raw);
+        var next;
+
+        if (!Number.isFinite(current)) {
+          next = min;
+        } else {
+          next = current + direction * step;
+        }
+
+        if (next < min) {
+          next = min;
+        }
+
+        input.value = formatValue(next, step);
+        calculate();
       }
 
-      function calculate() {
-        var lengthM = readNumber(roomLength);
-        var widthM = readNumber(roomWidth);
-        var tileLengthCm = readNumber(tileLength);
-        var tileWidthCm = readNumber(tileWidth);
-        var reservePercent = readNumber(reserve);
+      function parseField(field) {
+        var input = field.input;
+        var raw = String(input.value).trim().replace(",", ".");
 
-        if (
-          !(lengthM > 0) ||
-          !(widthM > 0) ||
-          !(tileLengthCm > 0) ||
-          !(tileWidthCm > 0) ||
-          !(reservePercent >= 0)
-        ) {
-          showError("Введите положительные размеры и запас не меньше 0%.");
+        if (raw === "") {
+          return { ok: false, message: "Заполните поле." };
+        }
+
+        if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw)) {
+          return { ok: false, message: "Введите число." };
+        }
+
+        var value = Number(raw);
+        if (!Number.isFinite(value)) {
+          return { ok: false, message: "Введите число." };
+        }
+
+        if (value < 0) {
+          return { ok: false, message: "Число не должно быть отрицательным." };
+        }
+
+        if (!field.allowZero && value === 0) {
+          return { ok: false, message: "Введите число больше нуля." };
+        }
+
+        return { ok: true, value: value };
+      }
+
+      function setFieldState(field, result) {
+        if (result.ok) {
+          field.input.removeAttribute("aria-invalid");
+          field.error.hidden = true;
+          field.error.textContent = "";
           return;
         }
 
-        var roomArea = lengthM * widthM;
-        var tileArea = (tileLengthCm / 100) * (tileWidthCm / 100);
-        var tilesWithReserve = (roomArea / tileArea) * (1 + reservePercent / 100);
+        field.input.setAttribute("aria-invalid", "true");
+        field.error.hidden = false;
+        field.error.textContent = result.message;
+      }
+
+      function showIdleResult() {
+        tileCount.textContent = "—";
+        calcNote.hidden = true;
+      }
+
+      function calculate() {
+        var values = [];
+        var hasError = false;
+
+        fields.forEach(function (field) {
+          var result = parseField(field);
+          setFieldState(field, result);
+          if (result.ok) {
+            values.push(result.value);
+          } else {
+            hasError = true;
+          }
+        });
+
+        if (hasError) {
+          showIdleResult();
+          return;
+        }
+
+        var roomArea = values[0] * values[1];
+        var tileArea = (values[2] / 100) * (values[3] / 100);
+        var tilesWithReserve = (roomArea / tileArea) * (1 + values[4] / 100);
         var tiles = Math.ceil(tilesWithReserve - 1e-10);
 
-        calcError.hidden = true;
         calcNote.hidden = false;
         tileCount.textContent = tiles + " шт.";
       }
 
       form.addEventListener("input", calculate);
       form.addEventListener("change", calculate);
+      form.addEventListener("click", function (event) {
+        var button = event.target.closest("[data-spin]");
+        if (!button) {
+          return;
+        }
+        var input = button.parentElement.parentElement.querySelector("input");
+        spinField(input, button.getAttribute("data-spin") === "up" ? 1 : -1);
+      });
       calculate();
     })();
   </script>
